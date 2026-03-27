@@ -7,3 +7,7 @@ file(GLOB_RECURSE SOURCES src/*.cpp src/*.hpp)
 add_executable(sw_battle_test ${SOURCES})
 
 target_include_directories(sw_battle_test PUBLIC src/)
+
+target_compile_definitions(sw_battle_test PRIVATE
+	$<$<CONFIG:Debug>:DEBUG>
+)
