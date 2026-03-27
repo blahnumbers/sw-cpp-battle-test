@@ -1,6 +1,6 @@
 #pragma once
 
-#include "IO/System/IEventLogger.hpp"
+#include "IO/System/EventLog.hpp"
 
 #include <cstdint>
 
@@ -15,7 +15,7 @@ namespace sw::core
 		uint64_t tick;
 		Unit& unit;
 		Map& map;
-		IEventLogger& eventLog;
+		EventLog& eventLog;
 		UnitRegistry& units;
 	};
 }

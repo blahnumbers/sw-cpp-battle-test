@@ -1,4 +1,3 @@
-#include "IO/System/TypeRegistry.hpp"
 
 #include <IO/Commands/CreateMap.hpp>
 #include <IO/Commands/March.hpp>
