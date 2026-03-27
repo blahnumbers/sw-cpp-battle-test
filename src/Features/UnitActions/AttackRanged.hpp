@@ -30,7 +30,7 @@ namespace sw::features::unit_actions
 				_range(range)
 		{}
 
-		bool perform(const Unit& unit, const ActionContext& ctx) override
+		bool perform(Unit& unit, const ActionContext& ctx) override
 		{
 			auto targets = ctx.map.findInRange(unit.getPosition(), 2, _range);
 			std::erase_if(
@@ -54,7 +54,7 @@ namespace sw::features::unit_actions
 			auto target = ctx.units.get(targets[idx]);
 			auto targetHp = target->takeDamage(_damage);
 
-			ctx.eventLog.log(ctx.tick, io::UnitAttacked(unit.getId(), target->getId(), _damage, targetHp));
+			ctx.eventLog.log(ctx.tick, io::events::UnitAttacked{unit.getId(), target->getId(), _damage, targetHp});
 
 			return true;
 		}

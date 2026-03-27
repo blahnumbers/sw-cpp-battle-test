@@ -10,7 +10,7 @@
 
 namespace sw::features::unit_types
 {
-	class Hunter final : core::Unit
+	class Hunter final : public core::Unit
 	{
 	private:
 		uint32_t _strength;
@@ -18,7 +18,9 @@ namespace sw::features::unit_types
 		uint32_t _range;
 
 	public:
-		Hunter(io::SpawnHunter& command) :
+		constexpr static const char* Name = "Hunter";
+
+		Hunter(io::commands::SpawnHunter& command) :
 				core::Unit(command.unitId, {command.x, command.y}, command.hp)
 		{
 			_strength = command.strength;
@@ -27,10 +29,7 @@ namespace sw::features::unit_types
 
 			_actions.push_back(std::make_unique<unit_actions::AttackMelee>(_strength));
 			_actions.push_back(std::make_unique<unit_actions::AttackRanged>(_agility, _range));
-			_actions.push_back(std::make_unique<unit_actions::Move>(1));
-
-			_traits.emplace<unit_traits::CanMove>();
-			_traits.emplace<unit_traits::OwnsCell>();
+			_actions.push_back(std::make_unique<unit_actions::March>(1));
 		}
 	};
 }

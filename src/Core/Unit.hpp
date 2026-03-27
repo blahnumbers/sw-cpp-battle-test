@@ -22,6 +22,8 @@ namespace sw::core
 		uint32_t _maxHp;
 
 	protected:
+		Vector2 _marchTarget;
+
 		// Actions are executed in-order
 		std::vector<std::unique_ptr<IUnitAction<Unit, ActionContext>>> _actions;
 		TypeRegistry _traits;
@@ -31,17 +33,26 @@ namespace sw::core
 
 		Unit(const uint32_t id, Vector2 position, const uint32_t hp = 0) :
 				IPlaceable(id, position),
+				_marchTarget(position),
 				_hp(hp),
 				_maxHp(hp)
 		{}
 
 		virtual ~Unit() = default;
 
+		const Vector2& getMarchTarget() const;
+		void setMarchTarget(uint32_t x, uint32_t y);
+
 		template <typename TTrait>
 		[[nodiscard]]
 		bool hasTrait() const
 		{
 			return _traits.get<TTrait>() != nullptr;
+		}
+
+		virtual bool ownsCell() const
+		{
+			return true;
 		}
 
 		virtual bool isAlive() const

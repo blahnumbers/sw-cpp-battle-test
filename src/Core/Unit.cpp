@@ -4,6 +4,17 @@
 
 namespace sw::core
 {
+	const Vector2& Unit::getMarchTarget() const
+	{
+		return _marchTarget;
+	}
+
+	void Unit::setMarchTarget(uint32_t x, uint32_t y)
+	{
+		_marchTarget.x = x;
+		_marchTarget.y = y;
+	}
+
 	void Unit::performActions(ActionContext& ctx)
 	{
 		for (auto& a : _actions)

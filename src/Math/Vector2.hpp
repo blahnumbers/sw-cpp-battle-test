@@ -12,6 +12,18 @@ namespace sw::math
 
 		bool operator==(const Vector2&) const = default;
 
+		Vector2 operator+(const Vector2& other)
+		{
+			return {x + other.x, y + other.y};
+		}
+
+		Vector2& operator+=(const Vector2& other)
+		{
+			x += other.x;
+			y += other.y;
+			return *this;
+		}
+
 		[[nodiscard]]
 		uint32_t chebyshevDistance(uint32_t _x, uint32_t _y) const noexcept
 		{

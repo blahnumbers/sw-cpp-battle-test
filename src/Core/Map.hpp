@@ -45,7 +45,8 @@ namespace sw::core
 		bool isOccupied(const Vector2& c) const;
 
 		void addUnit(generic::IPlaceable& unit, uint32_t x, uint32_t y, bool occupyCell);
-		void removeUnit(generic::IPlaceable& unit);
+		bool moveUnit(generic::IPlaceable& unit, uint32_t x, uint32_t y);
+		void removeUnit(const generic::IPlaceable& unit);
 
 		std::vector<uint32_t> findInRange(const Vector2& position, uint32_t min, uint32_t max) const;
 	};

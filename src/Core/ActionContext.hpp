@@ -12,8 +12,7 @@ namespace sw::core
 
 	struct ActionContext
 	{
-		uint64_t tick;
-		Unit& unit;
+		uint64_t tick{};
 		Map& map;
 		EventLog& eventLog;
 		UnitRegistry& units;

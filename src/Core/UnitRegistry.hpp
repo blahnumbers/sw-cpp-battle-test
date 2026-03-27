@@ -20,8 +20,10 @@ namespace sw::core
 		void remove(uint32_t id);
 		Unit* get(uint32_t id) const;
 
+		size_t getCount() const;
+
 		[[nodiscard]]
-		std::vector<uint32_t> query(std::function<bool(uint32_t id, const Unit& unit)> predicate) const;
+		std::vector<uint32_t> query(std::function<bool(const Unit& unit)> predicate) const;
 
 		void executeOrdered(std::function<void(Unit*)> action) const;
 	};

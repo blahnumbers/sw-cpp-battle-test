@@ -12,7 +12,7 @@ namespace sw::utility
 		std::mt19937_64 _mt;
 
 		Random() :
-				_mt(_rd)
+				_mt(_rd())
 		{}
 
 	public:

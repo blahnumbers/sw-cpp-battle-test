@@ -6,7 +6,7 @@ namespace sw::core::generic
 	class IUnitAction
 	{
 	public:
-		virtual bool perform(const TUnit& unit, const TContext& context) = 0;
+		virtual bool perform(TUnit& unit, const TContext& context) = 0;
 		virtual ~IUnitAction() = default;
 	};
 }

@@ -1,9 +1,8 @@
 #pragma once
 
 #include <cstdint>
-#include <string>
 
-namespace sw::io
+namespace sw::io::events
 {
 	struct UnitDied
 	{
