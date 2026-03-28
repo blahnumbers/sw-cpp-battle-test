@@ -4,22 +4,24 @@
 #include "Core/Generic/IUnitAction.hpp"
 #include "Core/Map.hpp"
 #include "Core/Unit.hpp"
+#include "Features/UnitStats/MarchDistance.hpp"
 #include "IO/Events/MarchEnded.hpp"
 #include "IO/Events/UnitMoved.hpp"
 
 #include <cstdint>
+#include <memory>
 
 namespace sw::features::unit_actions
 {
 	class March final : public core::generic::IUnitAction<core::Unit, core::ActionContext>
 	{
 	private:
-		int64_t _distance;
+		std::shared_ptr<unit_stats::MarchDistance> _distance;
 
 	public:
 		March() = delete;
 
-		March(int64_t distance) :
+		March(std::shared_ptr<unit_stats::MarchDistance> distance) :
 				_distance(distance)
 		{}
 
@@ -33,10 +35,11 @@ namespace sw::features::unit_actions
 				return false;
 			}
 
+			int64_t dist = static_cast<int64_t>(_distance->value);
 			int64_t pX = static_cast<int64_t>(pos.x);
 			int64_t pY = static_cast<int64_t>(pos.y);
-			int64_t dx = std::clamp(static_cast<int64_t>(target.x) - pX, -_distance, _distance);
-			int64_t dy = std::clamp(static_cast<int64_t>(target.y) - pY, -_distance, _distance);
+			int64_t dx = std::clamp(static_cast<int64_t>(target.x) - pX, -dist, dist);
+			int64_t dy = std::clamp(static_cast<int64_t>(target.y) - pY, -dist, dist);
 			if (!ctx.map.moveUnit(unit, static_cast<uint32_t>(pX + dx), static_cast<uint32_t>(pY + dy)))
 			{
 				// Cell is valid but occupied

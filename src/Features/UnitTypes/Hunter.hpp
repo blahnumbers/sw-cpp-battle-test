@@ -2,33 +2,27 @@
 
 #include "Core/Unit.hpp"
 #include "Features/UnitActions/UnitActions.hpp"
+#include "Features/UnitStats/UnitStats.hpp"
 #include "Features/UnitTraits/UnitTraits.hpp"
 #include "IO/Commands/SpawnHunter.hpp"
-
-#include <cstdint>
 
 namespace sw::features::unit_types
 {
 	class Hunter final : public core::Unit
 	{
-	private:
-		uint32_t _strength;
-		uint32_t _agility;
-		uint32_t _range;
-
 	public:
 		constexpr static const char* Name = "Hunter";
 
 		Hunter(io::commands::SpawnHunter& command) :
 				core::Unit(command.unitId, {command.x, command.y}, command.hp)
 		{
-			_strength = command.strength;
-			_agility = command.agility;
-			_range = command.range;
+			auto strength = _stats.emplace<unit_stats::Strength>(unit_stats::Strength{command.strength});
+			auto agility = _stats.emplace<unit_stats::Agility>(unit_stats::Agility{command.agility});
+			auto distance = _stats.emplace<unit_stats::MarchDistance>(unit_stats::MarchDistance{1});
 
-			_actions.push_back(std::make_unique<unit_actions::AttackMelee>(_strength));
-			_actions.push_back(std::make_unique<unit_actions::AttackRanged>(_agility, _range));
-			_actions.push_back(std::make_unique<unit_actions::March>(1));
+			_actions.push_back(std::make_unique<unit_actions::RapidShot>(agility, command.range));
+			_actions.push_back(std::make_unique<unit_actions::ShadowStrike>(strength));
+			_actions.push_back(std::make_unique<unit_actions::March>(distance));
 		}
 	};
 }

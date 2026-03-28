@@ -24,7 +24,10 @@ namespace sw::core
 	{
 		while (_session.isActive())
 		{
-			_session.runStep();
+			if (!_session.runStep())
+			{
+				break;
+			}
 		}
 	}
 }

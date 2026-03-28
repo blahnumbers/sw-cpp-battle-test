@@ -2,28 +2,25 @@
 
 #include "Core/Unit.hpp"
 #include "Features/UnitActions/UnitActions.hpp"
+#include "Features/UnitStats/UnitStats.hpp"
 #include "Features/UnitTraits/UnitTraits.hpp"
 #include "IO/Commands/SpawnSwordsman.hpp"
-
-#include <cstdint>
 
 namespace sw::features::unit_types
 {
 	class Swordsman final : public core::Unit
 	{
-	private:
-		uint32_t _strength;
-
 	public:
 		constexpr static const char* Name = "Swordsman";
 
 		Swordsman(io::commands::SpawnSwordsman& command) :
 				core::Unit(command.unitId, {command.x, command.y}, command.hp)
 		{
-			_strength = command.strength;
+			auto strength = _stats.emplace<unit_stats::Strength>(unit_stats::Strength{command.strength});
+			auto distance = _stats.emplace<unit_stats::MarchDistance>(unit_stats::MarchDistance{1});
 
-			_actions.push_back(std::make_unique<unit_actions::AttackMelee>(_strength));
-			_actions.push_back(std::make_unique<unit_actions::March>(1));
+			_actions.push_back(std::make_unique<unit_actions::CrushingBlow>(strength));
+			_actions.push_back(std::make_unique<unit_actions::March>(distance));
 		}
 	};
 }

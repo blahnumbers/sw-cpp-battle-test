@@ -49,7 +49,7 @@ namespace sw::core
 		return _map != nullptr && _unitRegistry.getCount() > 1;
 	}
 
-	void BattleSession::runStep()
+	bool BattleSession::runStep()
 	{
 		++_tick;
 
@@ -57,6 +57,8 @@ namespace sw::core
 		_unitRegistry.executeOrdered([&ctx](Unit* unit) { unit->performActions(ctx); });
 
 		removeDeadUnits();
+
+		return ctx.getActed();
 	}
 
 	void BattleSession::removeDeadUnits()

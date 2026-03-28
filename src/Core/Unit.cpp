@@ -17,12 +17,13 @@ namespace sw::core
 		_marchTarget.y = y;
 	}
 
-	void Unit::performActions(ActionContext& ctx)
+	void Unit::performActions(const ActionContext& ctx)
 	{
 		for (auto& a : _actions)
 		{
 			if (a->perform(*this, ctx))
 			{
+				ctx.markActed();
 				break;
 			}
 		}

@@ -52,6 +52,7 @@ namespace sw::core
 
 		[[nodiscard]]
 		bool isActive() const;
-		void runStep();
+		[[nodiscard]]
+		bool runStep();
 	};
 }

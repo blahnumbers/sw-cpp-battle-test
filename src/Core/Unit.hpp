@@ -25,6 +25,7 @@ namespace sw::core
 
 		// Actions are executed in-order
 		std::vector<std::unique_ptr<generic::IUnitAction<Unit, ActionContext>>> _actions;
+		TypeRegistry _stats;
 		TypeRegistry _traits;
 
 		Unit(const uint32_t id, math::Vector2 position, const uint32_t hp = 0) :
@@ -60,7 +61,7 @@ namespace sw::core
 			return _hp > 0;
 		}
 
-		void performActions(ActionContext& ctx);
+		void performActions(const ActionContext& ctx);
 
 		uint32_t takeDamage(uint32_t amount);
 		uint32_t restoreHealth(uint32_t amount);
