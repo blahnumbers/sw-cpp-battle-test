@@ -2,6 +2,7 @@
 
 #include "details/PrintFieldVisitor.hpp"
 
+#include <cstdint>
 #include <iostream>
 
 namespace sw
