@@ -4,6 +4,8 @@
 
 namespace sw::core
 {
+	using namespace sw::math;
+
 	const Vector2& Unit::getMarchTarget() const
 	{
 		return _marchTarget;

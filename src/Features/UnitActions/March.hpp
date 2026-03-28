@@ -11,9 +11,7 @@
 
 namespace sw::features::unit_actions
 {
-	using namespace sw::core;
-
-	class March final : public IUnitAction<Unit, ActionContext>
+	class March final : public core::generic::IUnitAction<core::Unit, core::ActionContext>
 	{
 	private:
 		int64_t _distance;
@@ -25,7 +23,7 @@ namespace sw::features::unit_actions
 				_distance(distance)
 		{}
 
-		bool perform(Unit& unit, const ActionContext& ctx) override
+		bool perform(core::Unit& unit, const core::ActionContext& ctx) override
 		{
 			auto& target = unit.getMarchTarget();
 			auto& pos = unit.getPosition();

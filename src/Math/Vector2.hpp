@@ -12,7 +12,7 @@ namespace sw::math
 
 		bool operator==(const Vector2&) const = default;
 
-		Vector2 operator+(const Vector2& other)
+		Vector2 operator+(const Vector2& other) const
 		{
 			return {x + other.x, y + other.y};
 		}

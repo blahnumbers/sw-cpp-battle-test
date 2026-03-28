@@ -8,11 +8,10 @@ namespace sw::utility
 	class Random
 	{
 	private:
-		std::random_device _rd;
 		std::mt19937_64 _mt;
 
 		Random() :
-				_mt(_rd())
+				_mt(std::random_device{}())
 		{}
 
 	public:
@@ -24,7 +23,7 @@ namespace sw::utility
 		template <std::unsigned_integral T>
 		static T range(T min, T max)
 		{
-			static Random instance;
+			thread_local static Random instance;
 			std::uniform_int_distribution<T> dis(min, max);
 			return dis(instance._mt);
 		}

@@ -12,6 +12,7 @@ namespace sw::core
 		EventLog _logger;
 		io::CommandParser _commandParser;
 
+		// Must be declared after logger to ensure correct initialization
 		BattleSession _session;
 
 	public:

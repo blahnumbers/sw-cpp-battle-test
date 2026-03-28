@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <functional>
 #include <memory>
+#include <unordered_map>
 #include <vector>
 
 namespace sw::core
@@ -23,7 +24,7 @@ namespace sw::core
 		size_t getCount() const;
 
 		[[nodiscard]]
-		std::vector<uint32_t> query(std::function<bool(const Unit& unit)> predicate) const;
+		std::vector<Unit*> query(std::function<bool(const Unit& unit)> predicate) const;
 
 		void executeOrdered(std::function<void(Unit*)> action) const;
 	};

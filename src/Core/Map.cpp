@@ -14,14 +14,14 @@ namespace sw::core
 
 	Map::Map(uint32_t w, uint32_t h) :
 			_width(w),
-			_height(h),
-			_occupancyGrid(h * w, 0),
-			_unitPlacement(w * h)
+			_height(h)
 	{
 		if (w == 0U || h == 0U)
 		{
 			throw std::invalid_argument("Map dimensions must be positive");
 		}
+		_occupancyGrid = std::vector<uint32_t>(h * w, 0);
+		_unitPlacement = std::vector<std::vector<uint32_t>>(w * h);
 	}
 
 	bool Map::isPositionValid(uint32_t x, uint32_t y) const noexcept

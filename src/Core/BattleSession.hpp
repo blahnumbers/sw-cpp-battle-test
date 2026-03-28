@@ -21,7 +21,6 @@ namespace sw::core
 
 		EventLog& _eventLogger;
 
-		void setupContext(ActionContext& ctx);
 		void removeDeadUnits();
 
 	public:

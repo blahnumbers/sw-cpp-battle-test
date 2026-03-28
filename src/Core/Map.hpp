@@ -9,8 +9,6 @@
 
 namespace sw::core
 {
-	using namespace sw::math;
-
 	class Map final : private generic::IMap
 	{
 	private:
@@ -24,7 +22,7 @@ namespace sw::core
 		std::vector<std::vector<uint32_t>> _unitPlacement;
 
 		uint32_t getCellOwnerId(uint32_t x, uint32_t y) const;
-		uint32_t getCellOwnerId(const Vector2& c) const;
+		uint32_t getCellOwnerId(const math::Vector2& c) const;
 
 	public:
 		Map() = delete;
@@ -42,12 +40,12 @@ namespace sw::core
 
 		bool isPositionValid(uint32_t x, uint32_t y) const noexcept;
 		bool isOccupied(uint32_t x, uint32_t y) const;
-		bool isOccupied(const Vector2& c) const;
+		bool isOccupied(const math::Vector2& c) const;
 
 		void addUnit(generic::IPlaceable& unit, uint32_t x, uint32_t y, bool occupyCell);
 		bool moveUnit(generic::IPlaceable& unit, uint32_t x, uint32_t y);
 		void removeUnit(const generic::IPlaceable& unit);
 
-		std::vector<uint32_t> findInRange(const Vector2& position, uint32_t min, uint32_t max) const;
+		std::vector<uint32_t> findInRange(const math::Vector2& position, uint32_t min, uint32_t max) const;
 	};
 }

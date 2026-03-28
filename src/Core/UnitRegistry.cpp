@@ -43,14 +43,14 @@ namespace sw::core
 		return _units.size();
 	}
 
-	std::vector<uint32_t> UnitRegistry::query(std::function<bool(const Unit& unit)> predicate) const
+	std::vector<Unit*> UnitRegistry::query(std::function<bool(const Unit& unit)> predicate) const
 	{
-		std::vector<uint32_t> results;
+		std::vector<Unit*> results;
 		for (const auto& [id, unit] : _units)
 		{
 			if (predicate(*unit))
 			{
-				results.push_back(id);
+				results.push_back(unit.get());
 			}
 		}
 		return results;

@@ -24,14 +24,19 @@ namespace sw::core
 
 	void BattleSession::unitMarch(uint32_t unitId, uint32_t x, uint32_t y)
 	{
-		auto unit = _unitRegistry.get(unitId);
-		if (unit == nullptr)
+		if (_map == nullptr)
 		{
-			throw std::runtime_error("March error: no unit with id " + std::to_string(unitId) + " found");
+			throw std::runtime_error("March error: map needs to be initialized first");
 		}
 		if (!_map->isPositionValid(x, y))
 		{
 			throw std::runtime_error("March error: illegal position specified");
+		}
+
+		auto unit = _unitRegistry.get(unitId);
+		if (unit == nullptr)
+		{
+			throw std::runtime_error("March error: no unit with id " + std::to_string(unitId) + " found");
 		}
 		unit->setMarchTarget(x, y);
 
@@ -56,21 +61,15 @@ namespace sw::core
 
 	void BattleSession::removeDeadUnits()
 	{
-		auto deadUnits = _unitRegistry.query(
-			[&](auto& unit)
-			{
-				if (!unit.isAlive())
-				{
-					_map->removeUnit(unit);
-					return true;
-				}
-				return false;
-			});
+		auto deadUnits = _unitRegistry.query([&](auto& unit) { return !unit.isAlive(); });
 
-		for (auto& unitId : deadUnits)
+		for (auto& unit : deadUnits)
 		{
-			_eventLogger.log(_tick, io::events::UnitDied{unitId});
+			auto unitId = unit->getId();
+			_map->removeUnit(*unit);
 			_unitRegistry.remove(unitId);
+
+			_eventLogger.log(_tick, io::events::UnitDied{unitId});
 		}
 	}
 }

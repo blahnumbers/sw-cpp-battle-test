@@ -14,23 +14,20 @@
 
 namespace sw::core
 {
-	using namespace sw::math;
-	using namespace sw::core::generic;
-
-	class Unit : public IPlaceable
+	class Unit : public generic::IPlaceable
 	{
 	private:
 		uint32_t _hp;
 		uint32_t _maxHp;
 
 	protected:
-		Vector2 _marchTarget;
+		math::Vector2 _marchTarget;
 
 		// Actions are executed in-order
-		std::vector<std::unique_ptr<IUnitAction<Unit, ActionContext>>> _actions;
+		std::vector<std::unique_ptr<generic::IUnitAction<Unit, ActionContext>>> _actions;
 		TypeRegistry _traits;
 
-		Unit(const uint32_t id, Vector2 position, const uint32_t hp = 0) :
+		Unit(const uint32_t id, math::Vector2 position, const uint32_t hp = 0) :
 				IPlaceable(id, position),
 				_marchTarget(position),
 				_hp(hp),
@@ -43,7 +40,7 @@ namespace sw::core
 		}
 
 	public:
-		const Vector2& getMarchTarget() const;
+		const math::Vector2& getMarchTarget() const;
 		void setMarchTarget(uint32_t x, uint32_t y);
 
 		template <typename TTrait>

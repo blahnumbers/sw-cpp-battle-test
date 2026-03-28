@@ -14,9 +14,7 @@
 
 namespace sw::features::unit_actions
 {
-	using namespace sw::core;
-
-	class AttackMelee final : public IUnitAction<Unit, ActionContext>
+	class AttackMelee final : public core::generic::IUnitAction<core::Unit, core::ActionContext>
 	{
 	private:
 		uint32_t _damage;
@@ -28,7 +26,7 @@ namespace sw::features::unit_actions
 				_damage(damage)
 		{}
 
-		bool perform(Unit& unit, const ActionContext& ctx) override
+		bool perform(core::Unit& unit, const core::ActionContext& ctx) override
 		{
 			auto targets = ctx.map.findInRange(unit.getPosition(), 1, 1);
 			std::erase_if(
