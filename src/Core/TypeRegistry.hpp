@@ -5,7 +5,7 @@
 #include <unordered_map>
 #include <utility>
 
-namespace sw
+namespace sw::core
 {
 	/// @brief Type-indexed registry with shared ownership and interface registration
 	///

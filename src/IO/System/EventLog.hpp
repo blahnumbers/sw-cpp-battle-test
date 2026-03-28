@@ -1,9 +1,9 @@
 #pragma once
 
 #include "details/PrintFieldVisitor.hpp"
+
+#include <cstdint>
 #include <iostream>
-#include <typeindex>
-#include <unordered_map>
 
 namespace sw
 {
@@ -11,7 +11,7 @@ namespace sw
 	{
 	public:
 		template <class TEvent>
-		void log(uint64_t tick, TEvent&& event)
+		void log(uint64_t tick, TEvent&& event) const
 		{
 			std::cout << "[" << tick << "] " << TEvent::Name << " ";
 			PrintFieldVisitor visitor(std::cout);

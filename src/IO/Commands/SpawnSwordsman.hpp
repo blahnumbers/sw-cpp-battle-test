@@ -1,9 +1,8 @@
 #pragma once
 
 #include <cstdint>
-#include <iosfwd>
 
-namespace sw::io
+namespace sw::io::commands
 {
 	struct SpawnSwordsman
 	{
