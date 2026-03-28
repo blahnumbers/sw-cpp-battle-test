@@ -1,9 +1,8 @@
 #pragma once
 
-#include "Core/ActionContext.hpp"
 #include "Core/Unit.hpp"
-#include "Features/UnitActions.hpp"
-#include "Features/UnitTraits.hpp"
+#include "Features/UnitActions/UnitActions.hpp"
+#include "Features/UnitTraits/UnitTraits.hpp"
 #include "IO/Commands/SpawnHunter.hpp"
 
 #include <cstdint>

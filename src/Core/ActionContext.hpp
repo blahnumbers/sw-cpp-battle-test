@@ -8,7 +8,6 @@ namespace sw::core
 {
 	class Map;
 	class UnitRegistry;
-	class Unit;
 
 	struct ActionContext
 	{

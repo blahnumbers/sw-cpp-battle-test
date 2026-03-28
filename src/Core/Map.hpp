@@ -11,7 +11,7 @@ namespace sw::core
 {
 	using namespace sw::math;
 
-	class Map final : generic::IMap
+	class Map final : private generic::IMap
 	{
 	private:
 		uint32_t _width;

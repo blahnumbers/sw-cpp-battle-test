@@ -30,9 +30,6 @@ namespace sw::core
 		std::vector<std::unique_ptr<IUnitAction<Unit, ActionContext>>> _actions;
 		TypeRegistry _traits;
 
-	public:
-		Unit() = delete;
-
 		Unit(const uint32_t id, Vector2 position, const uint32_t hp = 0) :
 				IPlaceable(id, position),
 				_marchTarget(position),
@@ -45,8 +42,7 @@ namespace sw::core
 			}
 		}
 
-		virtual ~Unit() = default;
-
+	public:
 		const Vector2& getMarchTarget() const;
 		void setMarchTarget(uint32_t x, uint32_t y);
 

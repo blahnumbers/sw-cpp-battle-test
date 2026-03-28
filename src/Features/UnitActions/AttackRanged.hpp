@@ -5,7 +5,7 @@
 #include "Core/Map.hpp"
 #include "Core/Unit.hpp"
 #include "Core/UnitRegistry.hpp"
-#include "Features/UnitTraits.hpp"
+#include "Features/UnitTraits/UnitTraits.hpp"
 #include "IO/Events/UnitAttacked.hpp"
 #include "Utility/Random.hpp"
 

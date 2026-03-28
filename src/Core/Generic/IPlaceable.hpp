@@ -17,13 +17,19 @@ namespace sw::core::generic
 		friend void IMap::setPosition(IPlaceable&, const math::Vector2& position);
 		friend void IMap::setPosition(IPlaceable&, uint32_t x, uint32_t y);
 
-	public:
-		IPlaceable() = delete;
-
 		IPlaceable(uint32_t id, math::Vector2 position) :
 				_id(id),
 				_position(std::move(position))
 		{}
+
+	public:
+		IPlaceable() = delete;
+		IPlaceable(const IPlaceable&) = delete;
+		IPlaceable& operator=(const IPlaceable&) = delete;
+		IPlaceable(IPlaceable&&) = delete;
+		IPlaceable& operator=(IPlaceable&&) = delete;
+
+		virtual ~IPlaceable() = default;
 
 		uint32_t getId() const noexcept
 		{
