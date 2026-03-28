@@ -1,5 +1,6 @@
 #include "Map.hpp"
 
+#include "Core/Common.h"
 #include "Core/Generic/IPlaceable.hpp"
 #include "Math/Vector2.hpp"
 
@@ -17,7 +18,7 @@ namespace sw::core
 			_occupancyGrid(h * w, 0),
 			_unitPlacement(w * h)
 	{
-		if (w == 0 || h == 0)
+		if (w == 0U || h == 0U)
 		{
 			throw std::invalid_argument("Map dimensions must be positive");
 		}
@@ -44,7 +45,7 @@ namespace sw::core
 
 	bool Map::isOccupied(uint32_t x, uint32_t y) const
 	{
-		return getCellOwnerId(x, y) != 0;
+		return getCellOwnerId(x, y) != constants::EMPTY_UNIT_ID;
 	}
 
 	bool Map::isOccupied(const Vector2& c) const
@@ -72,7 +73,6 @@ namespace sw::core
 
 	bool Map::moveUnit(generic::IPlaceable& unit, uint32_t x, uint32_t y)
 	{
-		// Verify target is valid
 		if (!isPositionValid(x, y))
 		{
 			throw std::invalid_argument("Specified position is out of map bounds");
@@ -81,19 +81,19 @@ namespace sw::core
 		auto unitId = unit.getId();
 		auto& unitPosition = unit.getPosition();
 
-		// If they own the cell, attempt to transfer ownership to target
+		// If they own current cell, first attempt to transfer ownership to target
 		if (getCellOwnerId(unitPosition) == unitId)
 		{
-			if (getCellOwnerId(x, y) != 0U)
+			if (getCellOwnerId(x, y) != constants::EMPTY_UNIT_ID)
 			{
 				// Cell is occupied by someone else
 				return false;
 			}
-			_occupancyGrid[unitPosition.y * _width + unitPosition.x] = 0U;
+			_occupancyGrid[unitPosition.y * _width + unitPosition.x] = constants::EMPTY_UNIT_ID;
 			_occupancyGrid[y * _width + x] = unitId;
 		}
 
-		// Now update placement and sync unit position
+		// Now update placement storage and sync unit position
 		std::erase(_unitPlacement[unitPosition.y * _width + unitPosition.x], unitId);
 		_unitPlacement[y * _width + x].push_back(unitId);
 		setPosition(unit, x, y);
@@ -106,17 +106,18 @@ namespace sw::core
 		auto& unitPosition = unit.getPosition();
 		if (getCellOwnerId(unitPosition) == unit.getId())
 		{
-			_occupancyGrid[unitPosition.y * _width + unitPosition.x] = 0;
+			_occupancyGrid[unitPosition.y * _width + unitPosition.x] = constants::EMPTY_UNIT_ID;
 		}
 		std::erase(_unitPlacement[unitPosition.y * _width + unitPosition.x], unit.getId());
 	}
 
 	std::vector<uint32_t> Map::findInRange(const Vector2& position, uint32_t min, uint32_t max) const
 	{
-		uint32_t minX = position.x > max ? position.x - max : 0;
-		uint32_t minY = position.y > max ? position.y - max : 0;
-		uint32_t maxX = (_width - 1 - position.x > max) ? position.x + max : _width - 1;
-		uint32_t maxY = (_height - 1 - position.y > max) ? position.y + max : _height - 1;
+		// Calculate boundaries without having to cast our values to signed integers
+		uint32_t minX = position.x > max ? position.x - max : 0U;
+		uint32_t minY = position.y > max ? position.y - max : 0U;
+		uint32_t maxX = (_width - 1U - position.x > max) ? position.x + max : _width - 1U;
+		uint32_t maxY = (_height - 1U - position.y > max) ? position.y + max : _height - 1U;
 
 		std::vector<uint32_t> results;
 		for (auto y = minY; y <= maxY; ++y)

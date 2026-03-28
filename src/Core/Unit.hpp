@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Core/ActionContext.hpp"
+#include "Core/Common.h"
 #include "Core/Generic/IPlaceable.hpp"
 #include "Core/Generic/IUnitAction.hpp"
 #include "Core/TypeRegistry.hpp"
@@ -8,6 +9,7 @@
 
 #include <cstdint>
 #include <memory>
+#include <stdexcept>
 #include <vector>
 
 namespace sw::core
@@ -36,7 +38,12 @@ namespace sw::core
 				_marchTarget(position),
 				_hp(hp),
 				_maxHp(hp)
-		{}
+		{
+			if (id == constants::EMPTY_UNIT_ID)
+			{
+				throw std::invalid_argument("Unit initialization error: invalid id specified");
+			}
+		}
 
 		virtual ~Unit() = default;
 

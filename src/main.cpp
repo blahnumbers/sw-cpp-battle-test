@@ -33,7 +33,7 @@ int main(int argc, char** argv)
 
 	std::ifstream file(argv[1]);
 #else
-	std::ifstream file("commands_example.txt");
+	std::ifstream file("../commands_example.txt");
 #endif
 	if (!file)
 	{
