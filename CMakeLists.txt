@@ -11,3 +11,8 @@ target_include_directories(sw_battle_test PUBLIC src/)
 target_compile_definitions(sw_battle_test PRIVATE
 	$<$<CONFIG:Debug>:DEBUG>
 )
+
+# Tests
+enable_testing()
+find_package(GTest REQUIRED)
+add_subdirectory(tests)
