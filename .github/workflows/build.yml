@@ -26,4 +26,14 @@ jobs:
         with:
           name: sw_battle_test
           path: build/sw_battle_test
-          retention-days: 30
+          retention-days: 14
+
+      - name: Generate output
+        run: ./build/sw_battle_test commands_example.txt > output.txt
+
+      - name: Upload output
+        uses: actions/upload-artifact@v4
+        with:
+          name: sw_battle_test_output
+          path: output.txt
+          retention-days: 14
