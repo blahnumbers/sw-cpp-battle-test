@@ -13,13 +13,13 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Install dependencies
-        run: sudo apt-get install -y libgtest-dev cmake
+        run: sudo apt-get install -y libgtest-dev cmake clang
 
       - name: Configure
-        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=clang++ -DWITH_TESTS=ON
 
       - name: Build
-        run: cmake --build build --parallel
+        run: cmake --build build --target tests_all --parallel
 
       - name: Run tests
         run: ctest --test-dir build --output-on-failure

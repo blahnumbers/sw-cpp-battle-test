@@ -33,11 +33,13 @@ TEST(MapTests, VerifyUnitPlacement)
 
 	ASSERT_EQ(map.isOccupied(2, 1), true);
 	ASSERT_EQ(unit.getPosition().x == 2 && unit.getPosition().y == 1, true);
-	ASSERT_EQ(allUnits.size() == 1, true);
-	ASSERT_EQ(allUnits[0] == unit.getId(), true);
+	ASSERT_EQ(allUnits.size(), 1);
+	ASSERT_EQ(allUnits[0], unit.getId());
 	ASSERT_EQ(cellUnits.size() == 1 && cellUnits[0] == unit.getId(), true);
 
-	map.moveUnit(unit, 4, 1);
+	auto unitMoved = map.moveUnit(unit, 4, 1);
+	ASSERT_EQ(unitMoved, true);
+
 	allUnits = map.findInRange({0, 0}, 0, mapSize);
 	cellUnits = map.findInRange({4, 1}, 0, 0);
 	auto oldCellUnits = map.findInRange({2, 1}, 0, 0);
@@ -45,8 +47,8 @@ TEST(MapTests, VerifyUnitPlacement)
 	ASSERT_EQ(map.isOccupied(2, 1), false);
 	ASSERT_EQ(map.isOccupied(4, 1), true);
 	ASSERT_EQ(unit.getPosition().x == 4 && unit.getPosition().y == 1, true);
-	ASSERT_EQ(allUnits.size() == 1, true);
-	ASSERT_EQ(allUnits[0] == unit.getId(), true);
+	ASSERT_EQ(allUnits.size(), 1);
+	ASSERT_EQ(allUnits[0], unit.getId());
 	ASSERT_EQ(cellUnits.size() == 1 && cellUnits[0] == unit.getId(), true);
 	ASSERT_EQ(oldCellUnits.empty(), true);
 

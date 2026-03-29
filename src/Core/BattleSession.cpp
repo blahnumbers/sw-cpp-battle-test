@@ -54,7 +54,7 @@ namespace sw::core
 		++_tick;
 
 		ActionContext ctx{_tick, *_map, _eventLogger, _unitRegistry};
-		_unitRegistry.executeOrdered([&ctx](Unit* unit) { unit->performActions(ctx); });
+		_unitRegistry.executeOrdered([&ctx](auto unit) { unit->performActions(ctx); });
 
 		removeDeadUnits();
 

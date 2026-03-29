@@ -43,6 +43,7 @@ namespace sw::core
 		bool isOccupied(const math::Vector2& c) const;
 
 		void addUnit(generic::IPlaceable& unit, uint32_t x, uint32_t y, bool occupyCell);
+		[[nodiscard]]
 		bool moveUnit(generic::IPlaceable& unit, uint32_t x, uint32_t y);
 		void removeUnit(const generic::IPlaceable& unit);
 

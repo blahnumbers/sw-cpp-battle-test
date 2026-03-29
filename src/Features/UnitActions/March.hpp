@@ -29,9 +29,8 @@ namespace sw::features::unit_actions
 		{
 			auto& target = unit.getMarchTarget();
 			auto& pos = unit.getPosition();
-			if (target == pos)
+			if (target == pos || _distance->value == 0)
 			{
-				// Already at march position, do nothing
 				return false;
 			}
 
@@ -40,9 +39,37 @@ namespace sw::features::unit_actions
 			int64_t pY = static_cast<int64_t>(pos.y);
 			int64_t dx = std::clamp(static_cast<int64_t>(target.x) - pX, -dist, dist);
 			int64_t dy = std::clamp(static_cast<int64_t>(target.y) - pY, -dist, dist);
+
+			// If unit owns the cell, verify each cell on the way is available. In case we get non-cell-owning
+			// units later that need to respect this rule, consider migrating to unit.hasTrait() based checks.
+			if (unit.ownsCell())
+			{
+				int64_t totalSteps = std::max(std::abs(dx), std::abs(dy));
+				for (int64_t step = 1LL; step < totalSteps; ++step)
+				{
+					int64_t ddx = std::clamp(dx, -step, step);
+					int64_t ddy = std::clamp(dy, -step, step);
+					if (ctx.map.isOccupied(static_cast<uint32_t>(pX + ddx), static_cast<uint32_t>(pY + ddy)))
+					{
+						--step;
+						dx = std::clamp(dx, -step, step);
+						dy = std::clamp(dy, -step, step);
+						break;
+					}
+				}
+			}
+
+			if (dx == 0 && dy == 0)
+			{
+				return false;
+			}
+
 			if (!ctx.map.moveUnit(unit, static_cast<uint32_t>(pX + dx), static_cast<uint32_t>(pY + dy)))
 			{
-				// Cell is valid but occupied
+				// Unit position remained the same. This technically shouldn't happen given current implementation
+				// as that means delta was 0 or cell-owning unit attempted to move to an occupied cell,
+				// but it's good practice to double check in case Map logic changes or some throwing conditions
+				// start getting treated as soft errors
 				return false;
 			}
 

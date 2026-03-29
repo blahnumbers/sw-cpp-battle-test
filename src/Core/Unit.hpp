@@ -41,6 +41,16 @@ namespace sw::core
 		}
 
 	public:
+		uint32_t getHealth() const
+		{
+			return _hp;
+		}
+
+		uint32_t getMaxHealth() const
+		{
+			return _maxHp;
+		}
+
 		const math::Vector2& getMarchTarget() const;
 		void setMarchTarget(uint32_t x, uint32_t y);
 
