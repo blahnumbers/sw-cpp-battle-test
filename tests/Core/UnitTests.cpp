@@ -56,7 +56,7 @@ TEST(UnitTests, VerifyRegistry)
 	registry.add(std::make_unique<MockUnit>(3, sw::math::Vector2{1, 1}));
 
 	ASSERT_EQ(registry.get(3) != nullptr, true);
-	ASSERT_EQ((registry.get(3)->getPosition() == sw::math::Vector2{1, 1}), true);
+	ASSERT_EQ(registry.get(3)->getPosition(), (sw::math::Vector2{1, 1}));
 
 	bool duplicateThrows = false;
 	try
@@ -71,24 +71,17 @@ TEST(UnitTests, VerifyRegistry)
 
 	registry.add(std::make_unique<MockUnit>(2, sw::math::Vector2{1, 1}));
 
-	std::deque<uint32_t> expectedOrder{1, 3, 2};
-	registry.executeOrdered(
-		[&expectedOrder](auto u)
-		{
-			if (u->getId() == expectedOrder.front())
-			{
-				expectedOrder.pop_front();
-			}
-		});
-	ASSERT_EQ(expectedOrder.empty(), true);
+	std::vector<uint32_t> executionOrder;
+	registry.executeOrdered([&executionOrder](auto u) { executionOrder.push_back(u->getId()); });
+	ASSERT_EQ(executionOrder, (std::vector<uint32_t>{1, 3, 2}));
 
 	auto unitsAtPosition = registry.query([](auto& u) { return u.getPosition() == sw::math::Vector2{1, 1}; });
-	ASSERT_EQ(unitsAtPosition.size() == 2, true);
+	ASSERT_EQ(unitsAtPosition.size(), 2);
 	ASSERT_EQ(unitsAtPosition[0]->getId() > 1 && unitsAtPosition[1]->getId() > 1, true);
 
-	ASSERT_EQ(registry.getCount() == 3, true);
+	ASSERT_EQ(registry.getCount(), 3);
 	registry.remove(3);
 
-	ASSERT_EQ(registry.getCount() == 2, true);
-	ASSERT_EQ(registry.get(3) == nullptr, true);
+	ASSERT_EQ(registry.getCount(), 2);
+	ASSERT_EQ(registry.get(3), nullptr);
 }
