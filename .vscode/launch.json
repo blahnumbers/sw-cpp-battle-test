@@ -12,6 +12,24 @@
 			"args": [],
 			"cwd": "${workspaceFolder}/build",
 			"preLaunchTask": "CMake: build"
+		},
+		{
+			"name": "Debug Tests: core_map",
+			"type": "lldb",
+			"request": "launch",
+			"program": "${workspaceFolder}/build/tests/core_map",
+			"args": [],
+			"cwd": "${workspaceFolder}",
+			"preLaunchTask": "CMake: build"
+		},
+		{
+			"name": "Debug Tests: core_unit",
+			"type": "lldb",
+			"request": "launch",
+			"program": "${workspaceFolder}/build/tests/core_unit",
+			"args": [],
+			"cwd": "${workspaceFolder}",
+			"preLaunchTask": "CMake: build"
 		}
 	]
 }
