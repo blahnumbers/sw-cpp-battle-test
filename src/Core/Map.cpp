@@ -78,15 +78,20 @@ namespace sw::core
 			throw std::invalid_argument("Specified position is out of map bounds");
 		}
 
-		auto unitId = unit.getId();
 		auto& unitPosition = unit.getPosition();
+		if (unitPosition.x == x && unitPosition.y == y)
+		{
+			// Target position is the same as unit's current position, no need to do anything
+			return false;
+		}
 
+		auto unitId = unit.getId();
 		// If they own current cell, first attempt to transfer ownership to target
 		if (getCellOwnerId(unitPosition) == unitId)
 		{
 			if (getCellOwnerId(x, y) != constants::EMPTY_UNIT_ID)
 			{
-				// Cell is occupied by someone else
+				// Cell is already occupied by someone
 				return false;
 			}
 			_occupancyGrid[unitPosition.y * _width + unitPosition.x] = constants::EMPTY_UNIT_ID;
