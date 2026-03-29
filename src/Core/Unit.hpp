@@ -41,6 +41,11 @@ namespace sw::core
 		}
 
 	public:
+		virtual const char* typeName() const
+		{
+			return "";
+		}
+
 		uint32_t getHealth() const
 		{
 			return _hp;
@@ -59,6 +64,18 @@ namespace sw::core
 		bool hasTrait() const
 		{
 			return _traits.get<TTrait>() != nullptr;
+		}
+
+		template <typename TTrait>
+		const std::shared_ptr<const TTrait> getTraitInfo() const
+		{
+			return _traits.get<TTrait>();
+		}
+
+		template <typename TStat>
+		std::shared_ptr<TStat> getStat() const
+		{
+			return _stats.get<TStat>();
 		}
 
 		virtual bool ownsCell() const

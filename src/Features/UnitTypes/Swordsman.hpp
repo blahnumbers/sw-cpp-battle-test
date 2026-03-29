@@ -4,7 +4,7 @@
 #include "Features/UnitActions/UnitActions.hpp"
 #include "Features/UnitStats/UnitStats.hpp"
 #include "Features/UnitTraits/UnitTraits.hpp"
-#include "IO/Commands/SpawnSwordsman.hpp"
+#include "IO/Commands/Commands.hpp"
 
 namespace sw::features::unit_types
 {
@@ -21,6 +21,11 @@ namespace sw::features::unit_types
 
 			_actions.push_back(std::make_unique<unit_actions::CrushingBlow>(strength));
 			_actions.push_back(std::make_unique<unit_actions::March>(distance));
+		}
+
+		const char* typeName() const override
+		{
+			return Name;
 		}
 	};
 }
