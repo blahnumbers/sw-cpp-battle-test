@@ -33,7 +33,8 @@ int main(int argc, char** argv)
 
 	core::BattleRunner runner;
 	runner.registerUnit<io::commands::SpawnSwordsman, features::unit_types::Swordsman>()
-		.registerUnit<io::commands::SpawnHunter, features::unit_types::Hunter>();
+		.registerUnit<io::commands::SpawnHunter, features::unit_types::Hunter>()
+		.registerUnit<io::commands::SpawnRaven, features::unit_types::Raven>();
 
 	runner.initSession(file);
 	runner.runSimulation();

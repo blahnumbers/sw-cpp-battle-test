@@ -4,7 +4,7 @@
 #include "Features/UnitActions/UnitActions.hpp"
 #include "Features/UnitStats/UnitStats.hpp"
 #include "Features/UnitTraits/UnitTraits.hpp"
-#include "IO/Commands/SpawnHunter.hpp"
+#include "IO/Commands/Commands.hpp"
 
 namespace sw::features::unit_types
 {
@@ -23,6 +23,11 @@ namespace sw::features::unit_types
 			_actions.push_back(std::make_unique<unit_actions::RapidShot>(agility, command.range));
 			_actions.push_back(std::make_unique<unit_actions::ShadowStrike>(strength));
 			_actions.push_back(std::make_unique<unit_actions::March>(distance));
+		}
+
+		const char* typeName() const override
+		{
+			return Name;
 		}
 	};
 }

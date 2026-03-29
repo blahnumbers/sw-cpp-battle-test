@@ -7,4 +7,5 @@
 
 // Unit Spawning
 #include "SpawnHunter.hpp"	   // IWYU pragma: keep
+#include "SpawnRaven.hpp"	   // IWYU pragma: keep
 #include "SpawnSwordsman.hpp"  // IWYU pragma: keep
