@@ -15,6 +15,6 @@ target_include_directories(core_unit PRIVATE ${CMAKE_SOURCE_DIR}/src)
 gtest_discover_tests(core_unit PROPERTIES LABELS Core)
 
 # Group tests
-add_custom_target(core_tests DEPENDS core_map core_unit)
+add_custom_target(tests_core DEPENDS core_map core_unit)
 
-add_custom_target(all_tests DEPENDS core_tests)
+add_custom_target(tests_all DEPENDS tests_core)

@@ -13,6 +13,9 @@ target_compile_definitions(sw_battle_test PRIVATE
 )
 
 # Tests
-enable_testing()
-find_package(GTest REQUIRED)
-add_subdirectory(tests)
+option(WITH_TESTS "With Tests" OFF)
+if(WITH_TESTS)
+	enable_testing()
+	find_package(GTest REQUIRED)
+	add_subdirectory(tests)
+endif()

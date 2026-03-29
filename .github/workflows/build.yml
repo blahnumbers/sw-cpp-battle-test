@@ -19,7 +19,7 @@ jobs:
         run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=clang++
 
       - name: Build
-        run: cmake --build build --parallel
+        run: cmake --build build --target sw_battle_test --parallel
 
       - name: Upload executable
         uses: actions/upload-artifact@v4
