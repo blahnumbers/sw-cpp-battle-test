@@ -5,6 +5,7 @@
 #include "Math/Vector2.hpp"
 
 #include <cstdint>
+#include <memory>
 #include <stdexcept>
 #include <vector>
 
@@ -21,7 +22,7 @@ namespace sw::core
 			throw std::invalid_argument("Map dimensions must be positive");
 		}
 		_occupancyGrid = std::vector<uint32_t>(h * w, 0);
-		_unitPlacement = std::vector<std::vector<uint32_t>>(w * h);
+		_unitPlacement = std::vector<std::unique_ptr<MapUnitNode>>(w * h);
 	}
 
 	bool Map::isPositionValid(uint32_t x, uint32_t y) const noexcept
@@ -53,21 +54,58 @@ namespace sw::core
 		return isOccupied(c.x, c.y);
 	}
 
+	uint64_t Map::getIndex(uint32_t x, uint32_t y) const
+	{
+		return static_cast<uint64_t>(y) * static_cast<uint64_t>(_width) + static_cast<uint64_t>(x);
+	}
+
+	void Map::insertMapNode(std::unique_ptr<MapUnitNode> node, uint64_t index)
+	{
+		auto& cellNode = _unitPlacement[index];
+		if (cellNode == nullptr)
+		{
+			cellNode = std::move(node);
+		}
+		else
+		{
+			cellNode->getTail()->next = std::move(node);
+		}
+	}
+
+	std::unique_ptr<Map::MapUnitNode> Map::extractMapNode(uint32_t unitId, uint64_t index)
+	{
+		auto cellNode = &_unitPlacement[index];
+		while (*cellNode != nullptr)
+		{
+			if ((*cellNode)->id == unitId)
+			{
+				auto toExtract = std::move(*cellNode);
+				*cellNode = std::move(toExtract->next);
+				return std::move(toExtract);
+			}
+			cellNode = &(*cellNode)->next;
+		}
+		throw std::runtime_error("extractMapNode error: unit not found at location");
+	}
+
 	void Map::addUnit(generic::IPlaceable& unit, uint32_t x, uint32_t y, bool occupyCell)
 	{
 		if (!isPositionValid(x, y))
 		{
 			throw std::invalid_argument("Specified position is out of map bounds");
 		}
+
+		uint64_t index = getIndex(x, y);
 		if (occupyCell)
 		{
 			if (isOccupied(x, y))
 			{
 				throw std::invalid_argument("Unit placement error: grid cell is occupied");
 			}
-			_occupancyGrid[y * _width + x] = unit.getId();
+			_occupancyGrid[index] = unit.getId();
 		}
-		_unitPlacement[y * _width + x].push_back(unit.getId());
+
+		insertMapNode(std::make_unique<MapUnitNode>(unit.getId()), index);
 		setPosition(unit, x, y);
 	}
 
@@ -86,6 +124,8 @@ namespace sw::core
 		}
 
 		auto unitId = unit.getId();
+		uint64_t index = getIndex(unitPosition.x, unitPosition.y);
+		uint64_t newIndex = getIndex(x, y);
 		// If they own current cell, first attempt to transfer ownership to target
 		if (getCellOwnerId(unitPosition) == unitId)
 		{
@@ -94,13 +134,13 @@ namespace sw::core
 				// Cell is already occupied by someone
 				return false;
 			}
-			_occupancyGrid[unitPosition.y * _width + unitPosition.x] = constants::EMPTY_UNIT_ID;
-			_occupancyGrid[y * _width + x] = unitId;
+			_occupancyGrid[index] = constants::EMPTY_UNIT_ID;
+			_occupancyGrid[newIndex] = unitId;
 		}
 
 		// Now update placement storage and sync unit position
-		std::erase(_unitPlacement[unitPosition.y * _width + unitPosition.x], unitId);
-		_unitPlacement[y * _width + x].push_back(unitId);
+		auto cellNode = extractMapNode(unitId, index);
+		insertMapNode(std::move(cellNode), newIndex);
 		setPosition(unit, x, y);
 
 		return true;
@@ -109,11 +149,12 @@ namespace sw::core
 	void Map::removeUnit(const generic::IPlaceable& unit)
 	{
 		auto& unitPosition = unit.getPosition();
+		uint64_t index = getIndex(unitPosition.x, unitPosition.y);
 		if (getCellOwnerId(unitPosition) == unit.getId())
 		{
-			_occupancyGrid[unitPosition.y * _width + unitPosition.x] = constants::EMPTY_UNIT_ID;
+			_occupancyGrid[index] = constants::EMPTY_UNIT_ID;
 		}
-		std::erase(_unitPlacement[unitPosition.y * _width + unitPosition.x], unit.getId());
+		extractMapNode(unit.getId(), index);
 	}
 
 	std::vector<uint32_t> Map::findInRange(const Vector2& position, uint32_t min, uint32_t max) const
@@ -133,8 +174,13 @@ namespace sw::core
 				{
 					continue;
 				}
-				auto& cellUnits = _unitPlacement[y * _width + x];
-				results.insert(results.end(), cellUnits.begin(), cellUnits.end());
+				int64_t index = getIndex(x, y);
+				auto unitNode = &_unitPlacement[index];
+				while (*unitNode != nullptr)
+				{
+					results.push_back((*unitNode)->id);
+					unitNode = &(*unitNode)->next;
+				}
 			}
 		}
 		return results;
