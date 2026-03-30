@@ -2,6 +2,7 @@
 #include "Core/Map.hpp"
 #include "Math/Vector2.hpp"
 
+#include <cstdint>
 #include <gtest/gtest.h>
 
 TEST(MapTests, VerifyGenerator)
