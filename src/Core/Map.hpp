@@ -39,15 +39,20 @@ namespace sw::core
 
 		uint32_t _width;
 		uint32_t _height;
+		uint64_t _totalCells;
 
-		/// @note This only reflects whether each map cell is walkable
+		// This only reflects whether each map cell is walkable
 		std::vector<uint32_t> _occupancyGrid;
 
-		/// @note This actually stores units' positional data
+		// This actually stores units' positional data
 		std::vector<std::unique_ptr<MapUnitNode>> _unitPlacement;
 
-		uint32_t getCellOwnerId(uint32_t x, uint32_t y) const;
-		uint32_t getCellOwnerId(const math::Vector2& c) const;
+		bool isIndexValid(uint64_t index) const noexcept;
+
+		uint32_t getCellOwnerId(uint64_t index) const;
+
+		// Keep this one private, no need to expose it to users
+		bool isOccupied(uint64_t index) const;
 
 		uint64_t getIndex(uint32_t x, uint32_t y) const;
 		void insertMapNode(std::unique_ptr<MapUnitNode>, uint64_t index);

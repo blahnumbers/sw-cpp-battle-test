@@ -4,6 +4,7 @@
 #include "Core/Generic/IPlaceable.hpp"
 #include "Math/Vector2.hpp"
 
+#include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <stdexcept>
@@ -21,8 +22,14 @@ namespace sw::core
 		{
 			throw std::invalid_argument("Map dimensions must be positive");
 		}
-		_occupancyGrid = std::vector<uint32_t>(h * w, 0);
-		_unitPlacement = std::vector<std::unique_ptr<MapUnitNode>>(w * h);
+		_totalCells = static_cast<uint64_t>(w) * static_cast<uint64_t>(h);
+		_occupancyGrid = std::vector<uint32_t>(_totalCells, 0);
+		_unitPlacement = std::vector<std::unique_ptr<MapUnitNode>>(_totalCells);
+	}
+
+	bool Map::isIndexValid(uint64_t index) const noexcept
+	{
+		return index < _totalCells;
 	}
 
 	bool Map::isPositionValid(uint32_t x, uint32_t y) const noexcept
@@ -30,23 +37,23 @@ namespace sw::core
 		return x < _width && y < _height;
 	}
 
-	uint32_t Map::getCellOwnerId(uint32_t x, uint32_t y) const
+	uint32_t Map::getCellOwnerId(uint64_t index) const
 	{
-		if (!isPositionValid(x, y))
+		if (!isIndexValid(index))
 		{
 			throw std::invalid_argument("Specified position is out of map bounds");
 		}
-		return _occupancyGrid[y * _width + x];
+		return _occupancyGrid[index];
 	}
 
-	uint32_t Map::getCellOwnerId(const Vector2& c) const
+	bool Map::isOccupied(uint64_t index) const
 	{
-		return getCellOwnerId(c.x, c.y);
+		return getCellOwnerId(index) != constants::EMPTY_UNIT_ID;
 	}
 
 	bool Map::isOccupied(uint32_t x, uint32_t y) const
 	{
-		return getCellOwnerId(x, y) != constants::EMPTY_UNIT_ID;
+		return isOccupied(getIndex(x, y));
 	}
 
 	bool Map::isOccupied(const Vector2& c) const
@@ -98,7 +105,7 @@ namespace sw::core
 		uint64_t index = getIndex(x, y);
 		if (occupyCell)
 		{
-			if (isOccupied(x, y))
+			if (isOccupied(index))
 			{
 				throw std::invalid_argument("Unit placement error: grid cell is occupied");
 			}
@@ -127,9 +134,9 @@ namespace sw::core
 		uint64_t index = getIndex(unitPosition.x, unitPosition.y);
 		uint64_t newIndex = getIndex(x, y);
 		// If they own current cell, first attempt to transfer ownership to target
-		if (getCellOwnerId(unitPosition) == unitId)
+		if (getCellOwnerId(index) == unitId)
 		{
-			if (getCellOwnerId(x, y) != constants::EMPTY_UNIT_ID)
+			if (getCellOwnerId(newIndex) != constants::EMPTY_UNIT_ID)
 			{
 				// Cell is already occupied by someone
 				return false;
@@ -150,7 +157,7 @@ namespace sw::core
 	{
 		auto& unitPosition = unit.getPosition();
 		uint64_t index = getIndex(unitPosition.x, unitPosition.y);
-		if (getCellOwnerId(unitPosition) == unit.getId())
+		if (getCellOwnerId(index) == unit.getId())
 		{
 			_occupancyGrid[index] = constants::EMPTY_UNIT_ID;
 		}
