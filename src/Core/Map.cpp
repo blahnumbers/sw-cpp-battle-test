@@ -28,33 +28,28 @@ namespace sw::core
 		return x < _width && y < _height;
 	}
 
-	uint32_t Map::getCellOwnerId(uint32_t x, uint32_t y) const
+	uint32_t Map::getCellOwnerId(const Vector2& cell) const
 	{
-		if (!isPositionValid(x, y))
+		if (!isPositionValid(cell.x, cell.y))
 		{
 			throw std::invalid_argument("Specified position is out of map bounds");
 		}
-		uint32_t ownerId = constants::EMPTY_UNIT_ID;
-		uint32_t pos[2] = {x, y};
-		_occupancyTree.Search(
-			pos,
-			pos,
-			[&ownerId](auto& rect, auto& unitId)
-			{
-				ownerId = unitId;
-				return false;
-			});
-		return ownerId;
+		auto it = _occupancyGrid.find(cell);
+		if (it == _occupancyGrid.end())
+		{
+			return constants::EMPTY_UNIT_ID;
+		}
+		return it->second;
+	}
+
+	bool Map::isOccupied(const Vector2& cell) const
+	{
+		return getCellOwnerId(cell) != constants::EMPTY_UNIT_ID;
 	}
 
 	bool Map::isOccupied(uint32_t x, uint32_t y) const
 	{
-		return getCellOwnerId(x, y) != constants::EMPTY_UNIT_ID;
-	}
-
-	bool Map::isOccupied(const Vector2& c) const
-	{
-		return isOccupied(c.x, c.y);
+		return isOccupied({x, y});
 	}
 
 	void Map::addUnit(generic::IPlaceable& unit, uint32_t x, uint32_t y, bool occupyCell)
@@ -64,18 +59,18 @@ namespace sw::core
 			throw std::invalid_argument("Specified position is out of map bounds");
 		}
 
-		uint32_t pos[2] = {x, y};
 		if (occupyCell)
 		{
-			if (isOccupied(x, y))
+			Vector2 pos{x, y};
+			if (isOccupied(pos))
 			{
 				throw std::invalid_argument("Unit placement error: grid cell is occupied");
 			}
-			_occupancyTree.Insert(pos, pos, unit.getId());
+			_occupancyGrid[pos] = unit.getId();
 		}
 
+		uint32_t pos[2] = {x, y};
 		_unitsTree.Insert(pos, pos, unit.getId());
-		setPosition(unit, x, y);
 	}
 
 	bool Map::moveUnit(generic::IPlaceable& unit, uint32_t x, uint32_t y)
@@ -85,28 +80,30 @@ namespace sw::core
 			throw std::invalid_argument("Specified position is out of map bounds");
 		}
 
+		Vector2 pos{x, y};
 		auto& unitPosition = unit.getPosition();
-		if (unitPosition.x == x && unitPosition.y == y)
+		if (unitPosition == pos)
 		{
 			// Target position is the same as unit's current position, no need to do anything
 			return false;
 		}
 
 		auto unitId = unit.getId();
-		uint32_t curPos[2] = {unitPosition.x, unitPosition.y};
-		uint32_t newPos[2] = {x, y};
 		// If they own current cell, first attempt to transfer ownership to target
-		if (getCellOwnerId(unitPosition.x, unitPosition.y) == unitId)
+		if (getCellOwnerId(unitPosition) == unitId)
 		{
-			if (getCellOwnerId(x, y) != constants::EMPTY_UNIT_ID)
+			if (getCellOwnerId(pos) != constants::EMPTY_UNIT_ID)
 			{
 				// Cell is already occupied by someone
 				return false;
 			}
-			_occupancyTree.Remove(curPos, curPos, unitId);
-			_occupancyTree.Insert(newPos, newPos, unitId);
+			_occupancyGrid.erase(unitPosition);
+			_occupancyGrid[pos] = unitId;
 		}
 
+		// Now update placement storage and sync unit position
+		uint32_t curPos[2] = {unitPosition.x, unitPosition.y};
+		uint32_t newPos[2] = {x, y};
 		_unitsTree.Remove(curPos, curPos, unitId);
 		_unitsTree.Insert(newPos, newPos, unitId);
 		setPosition(unit, x, y);
@@ -117,11 +114,11 @@ namespace sw::core
 	void Map::removeUnit(const generic::IPlaceable& unit)
 	{
 		auto& unitPosition = unit.getPosition();
-		uint32_t pos[2] = {unitPosition.x, unitPosition.y};
-		if (getCellOwnerId(unitPosition.x, unitPosition.y) == unit.getId())
+		if (getCellOwnerId(unitPosition) == unit.getId())
 		{
-			_occupancyTree.Remove(pos, pos, unit.getId());
+			_occupancyGrid.erase(unitPosition);
 		}
+		uint32_t pos[2] = {unitPosition.x, unitPosition.y};
 		_unitsTree.Remove(pos, pos, unit.getId());
 	}
 

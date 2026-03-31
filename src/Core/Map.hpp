@@ -19,12 +19,13 @@ namespace sw::core
 		uint32_t _width;
 		uint32_t _height;
 
-		MapTree _occupancyTree;
+		// This only reflects whether each map cell is walkable
+		std::unordered_map<math::Vector2, uint32_t, math::Vector2Hash> _occupancyGrid;
+
+		// This actually stores units' positional data
 		MapTree _unitsTree;
 
-		uint32_t getCellOwnerId(uint32_t x, uint32_t y) const;
-		void addUnitInternal(uint32_t unitId, uint32_t* pos);
-		void removeUnitInternal(uint32_t unitId, uint32_t* pos);
+		uint32_t getCellOwnerId(const math::Vector2& cell) const;
 
 	public:
 		Map() = delete;
