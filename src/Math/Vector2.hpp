@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <functional>
 
 namespace sw::math
 {
@@ -36,6 +37,14 @@ namespace sw::math
 		uint32_t chebyshevDistance(const Vector2& p) const noexcept
 		{
 			return chebyshevDistance(p.x, p.y);
+		}
+	};
+
+	struct Vector2Hash
+	{
+		size_t operator()(const Vector2& v) const
+		{
+			return std::hash<uint32_t>{}(v.x) ^ (std::hash<uint32_t>{}(v.y) << 1);
 		}
 	};
 }

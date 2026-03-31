@@ -6,6 +6,7 @@
 
 #include <cstdint>
 #include <memory>
+#include <unordered_map>
 #include <vector>
 
 namespace sw::core
@@ -35,28 +36,25 @@ namespace sw::core
 				}
 				return tail;
 			}
+
+			bool isTail() const
+			{
+				return this->next == nullptr;
+			}
 		};
 
 		uint32_t _width;
 		uint32_t _height;
-		uint64_t _totalCells;
 
 		// This only reflects whether each map cell is walkable
-		std::vector<uint32_t> _occupancyGrid;
+		std::unordered_map<math::Vector2, uint32_t, math::Vector2Hash> _occupancyGrid;
 
 		// This actually stores units' positional data
-		std::vector<std::unique_ptr<MapUnitNode>> _unitPlacement;
+		std::unordered_map<math::Vector2, std::unique_ptr<MapUnitNode>, math::Vector2Hash> _unitPlacement;
 
-		bool isIndexValid(uint64_t index) const noexcept;
-
-		uint32_t getCellOwnerId(uint64_t index) const;
-
-		// Keep this one private, no need to expose it to users
-		bool isOccupied(uint64_t index) const;
-
-		uint64_t getIndex(uint32_t x, uint32_t y) const;
-		void insertMapNode(std::unique_ptr<MapUnitNode>, uint64_t index);
-		std::unique_ptr<MapUnitNode> extractMapNode(uint32_t unitId, uint64_t index);
+		uint32_t getCellOwnerId(const math::Vector2& cell) const;
+		void insertMapNode(std::unique_ptr<MapUnitNode>, const math::Vector2& cell);
+		std::unique_ptr<MapUnitNode> extractMapNode(uint32_t unitId, const math::Vector2& cell);
 
 	public:
 		Map() = delete;

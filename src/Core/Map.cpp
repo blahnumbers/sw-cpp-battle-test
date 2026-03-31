@@ -22,14 +22,6 @@ namespace sw::core
 		{
 			throw std::invalid_argument("Map dimensions must be positive");
 		}
-		_totalCells = static_cast<uint64_t>(w) * static_cast<uint64_t>(h);
-		_occupancyGrid = std::vector<uint32_t>(_totalCells, 0);
-		_unitPlacement = std::vector<std::unique_ptr<MapUnitNode>>(_totalCells);
-	}
-
-	bool Map::isIndexValid(uint64_t index) const noexcept
-	{
-		return index < _totalCells;
 	}
 
 	bool Map::isPositionValid(uint32_t x, uint32_t y) const noexcept
@@ -37,38 +29,33 @@ namespace sw::core
 		return x < _width && y < _height;
 	}
 
-	uint32_t Map::getCellOwnerId(uint64_t index) const
+	uint32_t Map::getCellOwnerId(const Vector2& cell) const
 	{
-		if (!isIndexValid(index))
+		if (!isPositionValid(cell.x, cell.y))
 		{
 			throw std::invalid_argument("Specified position is out of map bounds");
 		}
-		return _occupancyGrid[index];
+		auto it = _occupancyGrid.find(cell);
+		if (it == _occupancyGrid.end())
+		{
+			return constants::EMPTY_UNIT_ID;
+		}
+		return it->second;
 	}
 
-	bool Map::isOccupied(uint64_t index) const
+	bool Map::isOccupied(const Vector2& cell) const
 	{
-		return getCellOwnerId(index) != constants::EMPTY_UNIT_ID;
+		return getCellOwnerId(cell) != constants::EMPTY_UNIT_ID;
 	}
 
 	bool Map::isOccupied(uint32_t x, uint32_t y) const
 	{
-		return isOccupied(getIndex(x, y));
+		return isOccupied({x, y});
 	}
 
-	bool Map::isOccupied(const Vector2& c) const
+	void Map::insertMapNode(std::unique_ptr<MapUnitNode> node, const Vector2& cell)
 	{
-		return isOccupied(c.x, c.y);
-	}
-
-	uint64_t Map::getIndex(uint32_t x, uint32_t y) const
-	{
-		return static_cast<uint64_t>(y) * static_cast<uint64_t>(_width) + static_cast<uint64_t>(x);
-	}
-
-	void Map::insertMapNode(std::unique_ptr<MapUnitNode> node, uint64_t index)
-	{
-		auto& cellNode = _unitPlacement[index];
+		auto& cellNode = _unitPlacement[cell];
 		if (cellNode == nullptr)
 		{
 			cellNode = std::move(node);
@@ -79,9 +66,24 @@ namespace sw::core
 		}
 	}
 
-	std::unique_ptr<Map::MapUnitNode> Map::extractMapNode(uint32_t unitId, uint64_t index)
+	std::unique_ptr<Map::MapUnitNode> Map::extractMapNode(uint32_t unitId, const Vector2& cell)
 	{
-		auto cellNode = &_unitPlacement[index];
+		auto it = _unitPlacement.find(cell);
+		if (it == _unitPlacement.end())
+		{
+			throw std::runtime_error("extractMapNode error: node is empty");
+		}
+		auto cellNode = &it->second;
+
+		// quick check for tail - erase map entry and instantly return
+		if ((*cellNode)->isTail() && (*cellNode)->id == unitId)
+		{
+			auto toExtract = std::move(*cellNode);
+			_unitPlacement.erase(cell);
+			return std::move(toExtract);
+		}
+
+		// not a tail - traverse the list to find our unit
 		while (*cellNode != nullptr)
 		{
 			if ((*cellNode)->id == unitId)
@@ -102,18 +104,18 @@ namespace sw::core
 			throw std::invalid_argument("Specified position is out of map bounds");
 		}
 
-		uint64_t index = getIndex(x, y);
+		Vector2 pos{x, y};
 		if (occupyCell)
 		{
-			if (isOccupied(index))
+			if (isOccupied(pos))
 			{
 				throw std::invalid_argument("Unit placement error: grid cell is occupied");
 			}
-			_occupancyGrid[index] = unit.getId();
+			_occupancyGrid[pos] = unit.getId();
 		}
 
-		insertMapNode(std::make_unique<MapUnitNode>(unit.getId()), index);
-		setPosition(unit, x, y);
+		insertMapNode(std::make_unique<MapUnitNode>(unit.getId()), pos);
+		setPosition(unit, pos);
 	}
 
 	bool Map::moveUnit(generic::IPlaceable& unit, uint32_t x, uint32_t y)
@@ -123,31 +125,30 @@ namespace sw::core
 			throw std::invalid_argument("Specified position is out of map bounds");
 		}
 
+		Vector2 pos{x, y};
 		auto& unitPosition = unit.getPosition();
-		if (unitPosition.x == x && unitPosition.y == y)
+		if (unitPosition == pos)
 		{
 			// Target position is the same as unit's current position, no need to do anything
 			return false;
 		}
 
 		auto unitId = unit.getId();
-		uint64_t index = getIndex(unitPosition.x, unitPosition.y);
-		uint64_t newIndex = getIndex(x, y);
 		// If they own current cell, first attempt to transfer ownership to target
-		if (getCellOwnerId(index) == unitId)
+		if (getCellOwnerId(unitPosition) == unitId)
 		{
-			if (getCellOwnerId(newIndex) != constants::EMPTY_UNIT_ID)
+			if (getCellOwnerId(pos) != constants::EMPTY_UNIT_ID)
 			{
 				// Cell is already occupied by someone
 				return false;
 			}
-			_occupancyGrid[index] = constants::EMPTY_UNIT_ID;
-			_occupancyGrid[newIndex] = unitId;
+			_occupancyGrid.erase(unitPosition);
+			_occupancyGrid[pos] = unitId;
 		}
 
 		// Now update placement storage and sync unit position
-		auto cellNode = extractMapNode(unitId, index);
-		insertMapNode(std::move(cellNode), newIndex);
+		auto cellNode = extractMapNode(unitId, unitPosition);
+		insertMapNode(std::move(cellNode), pos);
 		setPosition(unit, x, y);
 
 		return true;
@@ -156,12 +157,11 @@ namespace sw::core
 	void Map::removeUnit(const generic::IPlaceable& unit)
 	{
 		auto& unitPosition = unit.getPosition();
-		uint64_t index = getIndex(unitPosition.x, unitPosition.y);
-		if (getCellOwnerId(index) == unit.getId())
+		if (getCellOwnerId(unitPosition) == unit.getId())
 		{
-			_occupancyGrid[index] = constants::EMPTY_UNIT_ID;
+			_occupancyGrid.erase(unitPosition);
 		}
-		extractMapNode(unit.getId(), index);
+		extractMapNode(unit.getId(), unitPosition);
 	}
 
 	std::vector<uint32_t> Map::findInRange(const Vector2& position, uint32_t min, uint32_t max) const
@@ -181,12 +181,16 @@ namespace sw::core
 				{
 					continue;
 				}
-				int64_t index = getIndex(x, y);
-				auto unitNode = &_unitPlacement[index];
-				while (*unitNode != nullptr)
+				Vector2 pos{x, y};
+				auto it = _unitPlacement.find(pos);
+				if (it != _unitPlacement.end())
 				{
-					results.push_back((*unitNode)->id);
-					unitNode = &(*unitNode)->next;
+					auto unitNode = &it->second;
+					while (*unitNode != nullptr)
+					{
+						results.push_back((*unitNode)->id);
+						unitNode = &(*unitNode)->next;
+					}
 				}
 			}
 		}
