@@ -6,7 +6,6 @@
 
 #include <cstddef>
 #include <cstdint>
-#include <memory>
 #include <stdexcept>
 #include <vector>
 
@@ -22,14 +21,6 @@ namespace sw::core
 		{
 			throw std::invalid_argument("Map dimensions must be positive");
 		}
-		_totalCells = static_cast<uint64_t>(w) * static_cast<uint64_t>(h);
-		_occupancyGrid = std::vector<uint32_t>(_totalCells, 0);
-		_unitPlacement = std::vector<std::unique_ptr<MapUnitNode>>(_totalCells);
-	}
-
-	bool Map::isIndexValid(uint64_t index) const noexcept
-	{
-		return index < _totalCells;
 	}
 
 	bool Map::isPositionValid(uint32_t x, uint32_t y) const noexcept
@@ -37,62 +28,33 @@ namespace sw::core
 		return x < _width && y < _height;
 	}
 
-	uint32_t Map::getCellOwnerId(uint64_t index) const
+	uint32_t Map::getCellOwnerId(uint32_t x, uint32_t y) const
 	{
-		if (!isIndexValid(index))
+		if (!isPositionValid(x, y))
 		{
 			throw std::invalid_argument("Specified position is out of map bounds");
 		}
-		return _occupancyGrid[index];
-	}
-
-	bool Map::isOccupied(uint64_t index) const
-	{
-		return getCellOwnerId(index) != constants::EMPTY_UNIT_ID;
+		uint32_t ownerId = constants::EMPTY_UNIT_ID;
+		uint32_t pos[2] = {x, y};
+		_occupancyTree.Search(
+			pos,
+			pos,
+			[&ownerId](auto& rect, auto& unitId)
+			{
+				ownerId = unitId;
+				return false;
+			});
+		return ownerId;
 	}
 
 	bool Map::isOccupied(uint32_t x, uint32_t y) const
 	{
-		return isOccupied(getIndex(x, y));
+		return getCellOwnerId(x, y) != constants::EMPTY_UNIT_ID;
 	}
 
 	bool Map::isOccupied(const Vector2& c) const
 	{
 		return isOccupied(c.x, c.y);
-	}
-
-	uint64_t Map::getIndex(uint32_t x, uint32_t y) const
-	{
-		return static_cast<uint64_t>(y) * static_cast<uint64_t>(_width) + static_cast<uint64_t>(x);
-	}
-
-	void Map::insertMapNode(std::unique_ptr<MapUnitNode> node, uint64_t index)
-	{
-		auto& cellNode = _unitPlacement[index];
-		if (cellNode == nullptr)
-		{
-			cellNode = std::move(node);
-		}
-		else
-		{
-			cellNode->getTail()->next = std::move(node);
-		}
-	}
-
-	std::unique_ptr<Map::MapUnitNode> Map::extractMapNode(uint32_t unitId, uint64_t index)
-	{
-		auto cellNode = &_unitPlacement[index];
-		while (*cellNode != nullptr)
-		{
-			if ((*cellNode)->id == unitId)
-			{
-				auto toExtract = std::move(*cellNode);
-				*cellNode = std::move(toExtract->next);
-				return std::move(toExtract);
-			}
-			cellNode = &(*cellNode)->next;
-		}
-		throw std::runtime_error("extractMapNode error: unit not found at location");
 	}
 
 	void Map::addUnit(generic::IPlaceable& unit, uint32_t x, uint32_t y, bool occupyCell)
@@ -102,17 +64,17 @@ namespace sw::core
 			throw std::invalid_argument("Specified position is out of map bounds");
 		}
 
-		uint64_t index = getIndex(x, y);
+		uint32_t pos[2] = {x, y};
 		if (occupyCell)
 		{
-			if (isOccupied(index))
+			if (isOccupied(x, y))
 			{
 				throw std::invalid_argument("Unit placement error: grid cell is occupied");
 			}
-			_occupancyGrid[index] = unit.getId();
+			_occupancyTree.Insert(pos, pos, unit.getId());
 		}
 
-		insertMapNode(std::make_unique<MapUnitNode>(unit.getId()), index);
+		_unitsTree.Insert(pos, pos, unit.getId());
 		setPosition(unit, x, y);
 	}
 
@@ -131,23 +93,22 @@ namespace sw::core
 		}
 
 		auto unitId = unit.getId();
-		uint64_t index = getIndex(unitPosition.x, unitPosition.y);
-		uint64_t newIndex = getIndex(x, y);
+		uint32_t curPos[2] = {unitPosition.x, unitPosition.y};
+		uint32_t newPos[2] = {x, y};
 		// If they own current cell, first attempt to transfer ownership to target
-		if (getCellOwnerId(index) == unitId)
+		if (getCellOwnerId(unitPosition.x, unitPosition.y) == unitId)
 		{
-			if (getCellOwnerId(newIndex) != constants::EMPTY_UNIT_ID)
+			if (getCellOwnerId(x, y) != constants::EMPTY_UNIT_ID)
 			{
 				// Cell is already occupied by someone
 				return false;
 			}
-			_occupancyGrid[index] = constants::EMPTY_UNIT_ID;
-			_occupancyGrid[newIndex] = unitId;
+			_occupancyTree.Remove(curPos, curPos, unitId);
+			_occupancyTree.Insert(newPos, newPos, unitId);
 		}
 
-		// Now update placement storage and sync unit position
-		auto cellNode = extractMapNode(unitId, index);
-		insertMapNode(std::move(cellNode), newIndex);
+		_unitsTree.Remove(curPos, curPos, unitId);
+		_unitsTree.Insert(newPos, newPos, unitId);
 		setPosition(unit, x, y);
 
 		return true;
@@ -156,40 +117,40 @@ namespace sw::core
 	void Map::removeUnit(const generic::IPlaceable& unit)
 	{
 		auto& unitPosition = unit.getPosition();
-		uint64_t index = getIndex(unitPosition.x, unitPosition.y);
-		if (getCellOwnerId(index) == unit.getId())
+		uint32_t pos[2] = {unitPosition.x, unitPosition.y};
+		if (getCellOwnerId(unitPosition.x, unitPosition.y) == unit.getId())
 		{
-			_occupancyGrid[index] = constants::EMPTY_UNIT_ID;
+			_occupancyTree.Remove(pos, pos, unit.getId());
 		}
-		extractMapNode(unit.getId(), index);
+		_unitsTree.Remove(pos, pos, unit.getId());
 	}
 
 	std::vector<uint32_t> Map::findInRange(const Vector2& position, uint32_t min, uint32_t max) const
 	{
+		if (max < min)
+		{
+			return std::vector<uint32_t>();
+		}
+
 		// Calculate boundaries without having to cast our values to signed integers
-		uint32_t minX = position.x > max ? position.x - max : 0U;
-		uint32_t minY = position.y > max ? position.y - max : 0U;
-		uint32_t maxX = (_width - 1U - position.x > max) ? position.x + max : _width - 1U;
-		uint32_t maxY = (_height - 1U - position.y > max) ? position.y + max : _height - 1U;
+		uint32_t minPoint[2] = {position.x > max ? position.x - max : 0U, position.y > max ? position.y - max : 0U};
+		uint32_t maxPoint[2]
+			= {(_width - 1U - position.x > max) ? position.x + max : _width - 1U,
+			   (_height - 1U - position.y > max) ? position.y + max : _height - 1U};
 
 		std::vector<uint32_t> results;
-		for (auto y = minY; y <= maxY; ++y)
-		{
-			for (auto x = minX; x <= maxX; ++x)
+		_unitsTree.Search(
+			minPoint,
+			maxPoint,
+			[&results, &position, min = min](auto& rect, auto& unitId)
 			{
-				if (position.chebyshevDistance({x, y}) < min)
+				if (position.chebyshevDistance(rect.m_min[0], rect.m_min[1]) >= min)
 				{
-					continue;
+					results.push_back(unitId);
 				}
-				int64_t index = getIndex(x, y);
-				auto unitNode = &_unitPlacement[index];
-				while (*unitNode != nullptr)
-				{
-					results.push_back((*unitNode)->id);
-					unitNode = &(*unitNode)->next;
-				}
-			}
-		}
+				return true;
+			});
+
 		return results;
 	}
 }
